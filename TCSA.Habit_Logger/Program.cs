@@ -1,5 +1,4 @@
-﻿// Start the program and create database if it does not exist
-using Microsoft.Data.Sqlite;
+﻿using Microsoft.Data.Sqlite;
 
 string connectionString = "Data Source=habitLogger.db";
 
@@ -10,7 +9,6 @@ using (var connection = new SqliteConnection(connectionString))
 
     using var command = connection.CreateCommand();
 
-    // create table if it does not exist 
     command.CommandText =
         """
         CREATE TABLE IF NOT EXISTS Habits (
@@ -50,7 +48,7 @@ while (isRunning)
             ViewHabits();
             break;
         case "2":
-            //AddHabit();
+            AddHabits();
             break;
         case "3":
             //UpdateHabit();
@@ -66,6 +64,8 @@ while (isRunning)
 
 void ViewHabits()
 {
+    Console.Clear();
+
     using (var connection = new SqliteConnection(connectionString))
     {
         connection.Open();
@@ -84,19 +84,46 @@ void ViewHabits()
             string execise = reader.GetString(1);
             string date = reader.GetString(2);
             int? time_spent = reader.GetInt32(3);
-            string notes = reader.GetString(4);
 
             Console.WriteLine($"Id: {id}, Exercise: {execise}, Date: {date}, Time Spent: {time_spent}");
         }
     }
+
+    Console.WriteLine("\nPress any key to continue...");
+    Console.ReadKey();
+    Console.Clear();
 }
 
 void AddHabits()
 {
+    Console.Clear();
+
+    Console.Write("Enter the exercise: ");
+    string exercise = Console.ReadLine();
+
+    Console.Write("Enter the date (yyyy-MM-dd): ");
+    string date = Console.ReadLine();
+
+    Console.Write("Enter the time spent (in minutes): ");
+    string timeSpent = Console.ReadLine();
+
     using (var connection = new SqliteConnection(connectionString))
     {
         connection.Open();
 
+        using var command = connection.CreateCommand();
+        command.CommandText = 
+            """
+            INSERT INTO Habits (Exercise, Date, Time_Spent)
+            VALUES (@exercise, @date, @time_spent);
+            """;
 
-    } 
+        command.Parameters.AddWithValue("@exercise", exercise);
+        command.Parameters.AddWithValue("@date", date);
+        command.Parameters.AddWithValue("@time_spent", timeSpent);
+
+        command.ExecuteNonQuery();
+    }
+
+    Console.Clear();
 }
