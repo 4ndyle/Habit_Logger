@@ -1,4 +1,6 @@
 ﻿using Microsoft.Data.Sqlite;
+using System.Security.Cryptography.X509Certificates;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 string connectionString = "Data Source=habitLogger.db";
 
@@ -51,7 +53,7 @@ while (isRunning)
             AddHabits();
             break;
         case "3":
-            //UpdateHabit();
+            UpdateHabit();
             break;
         case "4":
             //DeleteHabit();
@@ -61,6 +63,7 @@ while (isRunning)
             break;
     }
  }
+
 
 void ViewHabits()
 {
@@ -92,6 +95,39 @@ void ViewHabits()
     Console.WriteLine("\nPress any key to continue...");
     Console.ReadKey();
     Console.Clear();
+}
+
+Habit getHabitWithId(int id)
+{
+    using (var connection = new SqliteConnection(connectionString))
+    {
+        connection.Open();
+
+        // get row with id from Habits table
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT * FROM Habits WHERE Id = @id;
+            """;
+        command.Parameters.AddWithValue("@id", id);
+
+        command.ExecuteNonQuery();
+
+        // read values from row and map into habit 
+        using var reader = command.ExecuteReader();
+
+        if (reader.Read())
+        {
+            return new Habit()
+            {
+                exercise = reader.GetString(1),
+                date = reader.GetString(2),
+                timeSpent = reader.GetInt32(3)
+            };
+        }
+    }
+
+    return null;
 }
 
 void AddHabits()
@@ -126,4 +162,78 @@ void AddHabits()
     }
 
     Console.Clear();
+}
+
+void UpdateHabit()
+{
+    Console.Clear();
+
+    Console.Write("Enter the id of the habit you want to update: ");
+    int id = int.Parse(Console.ReadLine());
+    Console.Clear();
+
+    using (var connection = new SqliteConnection(connectionString))
+    {
+        connection.Open();
+
+        // get the habit with id from Habits table
+        using var command = connection.CreateCommand();
+        Habit chosenHabit = getHabitWithId(id);
+
+        if (chosenHabit is null)
+        {
+            Console.WriteLine($"Habit with id {id} does not exist.");
+            return;
+        }
+
+        Console.WriteLine($"Current values for habit with id {id}:");
+        Console.WriteLine($"Id: {id}, Exercise: {chosenHabit.exercise}, Date: {chosenHabit.date}, Time Spent: {chosenHabit.timeSpent}");
+
+
+        // get new values to update
+        Console.WriteLine("\nEnter new values for the habit (leave blank to keep current value):");
+
+        Console.Write("Enter new exercise: ");
+        string newExercise = Console.ReadLine();
+        if (!string.IsNullOrEmpty(newExercise)) {
+            chosenHabit.exercise = newExercise;
+        }
+
+        Console.Write("Enter new date (yyyy-MM-dd): ");
+        string newDate = Console.ReadLine();
+        if (!string.IsNullOrEmpty(newDate))
+        {
+            chosenHabit.date = newDate;
+        }
+
+        Console.Write("Enter new time spent (in minutes): ");
+        string newTimeSpent = Console.ReadLine();
+        if (!string.IsNullOrEmpty(newTimeSpent) && int.TryParse(newTimeSpent, out int result))
+        {
+            chosenHabit.timeSpent = result;
+        }
+
+        // perform the update in the database 
+        command.CommandText =
+            """
+            UPDATE Habits 
+            SET Exercise = @exercise, Date = @date, Time_Spent = @time_spent
+            WHERE id = @id;
+            """;
+
+        command.Parameters.AddWithValue("@exercise", chosenHabit.exercise);
+        command.Parameters.AddWithValue("@date", chosenHabit.date);
+        command.Parameters.AddWithValue("@time_spent", chosenHabit.timeSpent);
+        command.Parameters.AddWithValue("@id", id);
+
+        command.ExecuteNonQuery();
+    }
+}
+
+public class Habit
+{
+    public int id { get; set; }
+    public string exercise { get; set; } = "";
+    public string date { get; set; } = "";
+    public int? timeSpent { get; set; } 
 }
