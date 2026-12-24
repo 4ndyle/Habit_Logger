@@ -2,9 +2,9 @@
 
 public class Habit
 {
-    public int id { get; set; }
-    public string exercise { get; set; } = "";
-    public string date { get; set; } = "";
-    public int? timeSpent { get; set; }
+    public int Id { get; set; }
+    public string Exercise { get; set; } = "";
+    public string Date { get; set; } = "";
+    public int? TimeSpent { get; set; }
 
 }

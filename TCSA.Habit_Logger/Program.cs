@@ -27,7 +27,7 @@ while (isRunning)
     switch(userChoice)
     {
         case "1":
-            habitEngine.ViewHabit();
+            habitEngine.ViewHabits();
             break;
         case "2":
             habitEngine.AddHabit();

@@ -4,22 +4,22 @@ namespace TCSA.Habit_Logger;
 
 public interface IHabitEngine
 {
-    void ViewHabit();
+    void ViewHabits();
     void AddHabit();
     void UpdateHabit();
     void DeleteHabit();
-    Habit GetHabitWithId(int id);
+    Habit GetHabitById(int id);
 }
 
 public class HabitEngine : IHabitEngine
 {
-    string connectionString;
+    private readonly string _connectionString;
 
-    public HabitEngine(string _connectionString)
+    public HabitEngine(string connectionString)
     {
-        connectionString = _connectionString;
+        _connectionString = connectionString;
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();
             Console.WriteLine(Path.GetFullPath("habitLogger.db"));
@@ -53,7 +53,7 @@ public class HabitEngine : IHabitEngine
         Console.Write("Enter the time spent (in minutes): ");
         string timeSpent = Console.ReadLine();
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();
 
@@ -78,7 +78,7 @@ public class HabitEngine : IHabitEngine
     {
         Console.Clear();
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();
 
@@ -86,7 +86,7 @@ public class HabitEngine : IHabitEngine
             int id = int.Parse(Console.ReadLine());
 
             // check if the habit with id exists 
-            Habit chosenHabit = GetHabitWithId(id);
+            Habit chosenHabit = GetHabitById(id);
             if (chosenHabit is null)
             {
                 Console.WriteLine($"Habit with id {id} does not exist.");
@@ -107,9 +107,9 @@ public class HabitEngine : IHabitEngine
         Console.Clear();
     }
 
-    public Habit GetHabitWithId(int id)
+    public Habit GetHabitById(int id)
     {
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();
 
@@ -130,9 +130,9 @@ public class HabitEngine : IHabitEngine
             {
                 return new Habit()
                 {
-                    exercise = reader.GetString(1),
-                    date = reader.GetString(2),
-                    timeSpent = reader.GetInt32(3)
+                    Exercise = reader.GetString(1),
+                    Date = reader.GetString(2),
+                    TimeSpent = reader.GetInt32(3)
                 };
             }
         }
@@ -147,13 +147,13 @@ public class HabitEngine : IHabitEngine
         int id = int.Parse(Console.ReadLine());
         Console.Clear();
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();
 
             // get the habit with id from Habits table
             using var command = connection.CreateCommand();
-            Habit chosenHabit = GetHabitWithId(id);
+            Habit chosenHabit = GetHabitById(id);
 
             if (chosenHabit is null)
             {
@@ -162,7 +162,7 @@ public class HabitEngine : IHabitEngine
             }
 
             Console.WriteLine($"Current values for habit with id {id}:");
-            Console.WriteLine($"Id: {id}, Exercise: {chosenHabit.exercise}, Date: {chosenHabit.date}, Time Spent: {chosenHabit.timeSpent}");
+            Console.WriteLine($"Id: {id}, Exercise: {chosenHabit.Exercise}, Date: {chosenHabit.Date}, Time Spent: {chosenHabit.TimeSpent}");
 
 
             // get new values to update
@@ -172,21 +172,21 @@ public class HabitEngine : IHabitEngine
             string newExercise = Console.ReadLine();
             if (!string.IsNullOrEmpty(newExercise))
             {
-                chosenHabit.exercise = newExercise;
+                chosenHabit.Exercise = newExercise;
             }
 
             Console.Write("Enter new date (yyyy-MM-dd): ");
             string newDate = Console.ReadLine();
             if (!string.IsNullOrEmpty(newDate))
             {
-                chosenHabit.date = newDate;
+                chosenHabit.Date = newDate;
             }
 
             Console.Write("Enter new time spent (in minutes): ");
             string newTimeSpent = Console.ReadLine();
             if (!string.IsNullOrEmpty(newTimeSpent) && int.TryParse(newTimeSpent, out int result))
             {
-                chosenHabit.timeSpent = result;
+                chosenHabit.TimeSpent = result;
             }
 
             // perform the update in the database 
@@ -197,9 +197,9 @@ public class HabitEngine : IHabitEngine
             WHERE id = @id;
             """;
 
-            command.Parameters.AddWithValue("@exercise", chosenHabit.exercise);
-            command.Parameters.AddWithValue("@date", chosenHabit.date);
-            command.Parameters.AddWithValue("@time_spent", chosenHabit.timeSpent);
+            command.Parameters.AddWithValue("@exercise", chosenHabit.Exercise);
+            command.Parameters.AddWithValue("@date", chosenHabit.Date);
+            command.Parameters.AddWithValue("@time_spent", chosenHabit.TimeSpent);
             command.Parameters.AddWithValue("@id", id);
 
             command.ExecuteNonQuery();
@@ -208,11 +208,11 @@ public class HabitEngine : IHabitEngine
         Console.Clear();
     }
 
-    public void ViewHabit()
+    public void ViewHabits()
     {
         Console.Clear();
 
-        using (var connection = new SqliteConnection(connectionString))
+        using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();
 
