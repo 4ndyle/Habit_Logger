@@ -56,14 +56,13 @@ while (isRunning)
             UpdateHabit();
             break;
         case "4":
-            //DeleteHabit();
+            DeleteHabit();
             break;
         case "5":
             isRunning = false;
             break;
     }
  }
-
 
 void ViewHabits()
 {
@@ -224,6 +223,34 @@ void UpdateHabit()
         command.Parameters.AddWithValue("@exercise", chosenHabit.exercise);
         command.Parameters.AddWithValue("@date", chosenHabit.date);
         command.Parameters.AddWithValue("@time_spent", chosenHabit.timeSpent);
+        command.Parameters.AddWithValue("@id", id);
+
+        command.ExecuteNonQuery();
+    }
+}
+void DeleteHabit()
+{
+    using (var connection = new SqliteConnection(connectionString))
+    {
+        connection.Open();
+
+        Console.Write("Enter the id of the habit you want to delete: ");
+        int id = int.Parse(Console.ReadLine());
+
+        // check if the habit with id exists 
+        Habit chosenHabit = getHabitWithId(id);
+        if (chosenHabit is null)
+        {
+            Console.WriteLine($"Habit with id {id} does not exist.");
+            return;
+        }
+
+        // perform the deletion in the database 
+        var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            DELETE FROM Habits WHERE Id = @id;
+            """;
         command.Parameters.AddWithValue("@id", id);
 
         command.ExecuteNonQuery();
