@@ -19,7 +19,10 @@ public class HabitEngine : IHabitEngine
     public HabitEngine(string connectionString)
     {
         _connectionString = connectionString;
+    }
 
+    public void IntializeDatabase()
+    {
         using (var connection = new SqliteConnection(_connectionString))
         {
             connection.Open();

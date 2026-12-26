@@ -3,6 +3,7 @@
 string connectionString = "Data Source=habitLogger.db";
 
 HabitEngine habitEngine = new HabitEngine(connectionString);
+habitEngine.IntializeDatabase();
 
 // Show menu options to user for CRUD operations (view, add ,update, delete)
 Console.WriteLine("-----------------------------------------------");
