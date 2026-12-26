@@ -93,14 +93,6 @@ public class HabitEngine : IHabitEngine
             Console.Write("Enter the id of the habit you want to delete: ");
             int id = int.Parse(Console.ReadLine());
 
-            // check if the habit with id exists 
-            Habit chosenHabit = GetHabitById(id);
-            if (chosenHabit is null)
-            {
-                Console.WriteLine($"Habit with id {id} does not exist.");
-                return;
-            }
-
             // perform the deletion in the database 
             var command = connection.CreateCommand();
             command.CommandText =
@@ -109,7 +101,16 @@ public class HabitEngine : IHabitEngine
             """;
             command.Parameters.AddWithValue("@id", id);
 
-            command.ExecuteNonQuery();
+            int rowsAffected = command.ExecuteNonQuery();
+
+            if (rowsAffected > 0)
+            {
+                Console.WriteLine($"Habit with id {id} has been deleted.");
+            }
+            else
+            {
+                Console.WriteLine($"Habit with id {id} does not exist.");
+            }
         }
 
         Console.Clear();
