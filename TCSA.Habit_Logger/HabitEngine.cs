@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.Sqlite;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TCSA.Habit_Logger;
 
@@ -49,6 +50,13 @@ public class HabitEngine : IHabitEngine
 
         Console.Write("Enter the date (yyyy-MM-dd): ");
         string date = Console.ReadLine();
+        DateOnly parsedDate;
+
+        while (!DateOnly.TryParseExact(date, "yyyy-MM-dd", out parsedDate))
+        {
+            Console.WriteLine("Invalid date format. Please use yyyy-MM-dd: ");
+            date = Console.ReadLine();
+        }
 
         Console.Write("Enter the time spent (in minutes): ");
         string timeSpent = Console.ReadLine();
@@ -65,7 +73,7 @@ public class HabitEngine : IHabitEngine
             """;
 
             command.Parameters.AddWithValue("@exercise", exercise);
-            command.Parameters.AddWithValue("@date", date);
+            command.Parameters.AddWithValue("@date", parsedDate);
             command.Parameters.AddWithValue("@time_spent", timeSpent);
 
             command.ExecuteNonQuery();
@@ -129,7 +137,7 @@ public class HabitEngine : IHabitEngine
                 return new Habit()
                 {
                     Exercise = reader.GetString(1),
-                    Date = reader.GetString(2),
+                    Date = DateOnly.ParseExact(reader.GetString(2), "yyyy-MM-dd"),
                     TimeSpent = reader.GetInt32(3)
                 };
             }
@@ -175,9 +183,17 @@ public class HabitEngine : IHabitEngine
 
             Console.Write("Enter new date (yyyy-MM-dd): ");
             string newDate = Console.ReadLine();
+            DateOnly parsedDate;
+
+            while (!DateOnly.TryParseExact(newDate, "yyyy-MM-dd", out parsedDate))
+            {
+                Console.WriteLine("Invalid date format. Please use yyyy-MM-dd: ");
+                newDate = Console.ReadLine();
+            }
+
             if (!string.IsNullOrEmpty(newDate))
             {
-                chosenHabit.Date = newDate;
+                chosenHabit.Date = parsedDate;
             }
 
             Console.Write("Enter new time spent (in minutes): ");
@@ -186,6 +202,7 @@ public class HabitEngine : IHabitEngine
             {
                 chosenHabit.TimeSpent = result;
             }
+            
 
             // perform the update in the database 
             command.CommandText =
