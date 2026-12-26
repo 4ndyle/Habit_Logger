@@ -121,8 +121,6 @@ public class HabitEngine : IHabitEngine
             """;
             command.Parameters.AddWithValue("@id", id);
 
-            command.ExecuteNonQuery();
-
             // read values from row and map into habit 
             using var reader = command.ExecuteReader();
 
@@ -220,7 +218,6 @@ public class HabitEngine : IHabitEngine
             command.CommandText = """
             SELECT * FROM Habits;
             """;
-            command.ExecuteNonQuery();
 
             using var reader = command.ExecuteReader();
 
